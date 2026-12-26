@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>Audly</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<!-- 화면 글자는 data-i18n* 속성의 키로 locales/*.json에서 채움 (i18n-pending: 번역 적용 전까지 숨김) -->
+<body class="i18n-pending" data-view="home">
+
+  <!-- 첫 화면 -->
+  <section class="view" id="viewHome">
+    <div class="home">
+      <button class="home-btn" id="homeRec">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle class="fill dot" cx="12" cy="12" r="4.5"/></svg>
+        <span data-i18n="home.rec"></span>
+      </button>
+      <button class="home-btn" id="homeEdit">
+        <svg viewBox="0 0 24 24" class="bars"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>
+        <span data-i18n="home.edit"></span>
+      </button>
+    </div>
+    <button class="link home-set" id="homeSettings" data-i18n="set.title"></button>
+  </section>
+
+  <!-- 편집 -->
+  <section class="view" id="viewEdit">
+    <div class="bar toolbar">
+      <button class="btn flat" id="btnHome" data-i18n="ed.home" data-i18n-title="ed.home.tip"></button>
+      <i class="sep"></i>
+      <button class="btn" id="btnOpen" data-i18n="ed.open" data-i18n-title="ed.open.tip"></button>
+      <button class="btn" id="btnRec" data-i18n="home.rec" data-i18n-title="ed.rec.tip"></button>
+      <i class="sep"></i>
+      <button class="btn icon" id="btnUndo" data-i18n-title="ed.undo.tip"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button>
+      <button class="btn icon" id="btnRedo" data-i18n-title="ed.redo.tip"><svg viewBox="0 0 24 24"><path d="M16 5l4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button>
+      <i class="sep"></i>
+      <button class="btn" id="btnSplit" data-i18n="ed.split" data-i18n-title="ed.split.tip"></button>
+      <button class="btn" id="btnDelete" data-i18n="ed.delete" data-i18n-title="ed.delete.tip"></button>
+      <button class="btn" id="btnSilence" data-i18n="ed.silence" data-i18n-title="ed.silence.tip"></button>
+      <span class="grow"></span>
+      <button class="btn flat" id="btnSettings" data-i18n="set.title" data-i18n-title="set.tip"></button>
+      <button class="btn primary" id="btnSave" data-i18n="ed.save" data-i18n-title="ed.save.tip"></button>
+    </div>
+
+    <div class="work">
+      <div class="stage" id="stage">
+        <canvas id="timeline" tabindex="-1"></canvas>
+        <div id="heads"></div>
+        <div id="playhead"></div>
+        <input id="renameBox" class="hidden" type="text" spellcheck="false">
+        <div class="empty" id="empty">
+          <p data-i18n="empty.text"></p>
+          <button class="btn" id="btnOpen2" data-i18n="empty.open"></button>
+        </div>
+        <div class="loading hidden" id="loading"><span id="loadText"></span><div class="meter"><div id="loadBar"></div></div></div>
+        <div class="hbar" id="hbar"><div id="hthumb"></div></div>
+      </div>
+      <aside class="panel" id="panel"></aside>
+    </div>
+
+    <div class="bar transport">
+      <button class="btn icon flat" id="btnStart" data-i18n-title="ctl.start.tip"><svg viewBox="0 0 24 24"><path d="M6 5v14"/><path class="fill" d="M19 5v14L9 12z"/></svg></button>
+      <button class="btn icon play" id="btnPlay" data-i18n-title="ctl.play.tip">
+        <svg viewBox="0 0 24 24" class="i-play"><path class="fill" d="M7 4.5v15l12-7.5z"/></svg>
+        <svg viewBox="0 0 24 24" class="i-stop"><rect class="fill" x="6" y="6" width="12" height="12" rx="1"/></svg>
+      </button>
+      <button class="btn icon flat" id="btnRepeat" data-i18n-title="ctl.repeat.tip"><svg viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></svg></button>
+      <span class="time"><b id="timeNow">00:00.000</b><span id="timeAll">/ 00:00.000</span></span>
+      <span class="grow"></span>
+      <span class="slide">
+        <button class="btn icon flat" id="btnMute" data-i18n-title="ctl.mute.tip"><svg viewBox="0 0 24 24"><path class="fill" d="M4 9v6h4l5 4V5L8 9z"/><path class="wave1" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="mute1" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+        <input type="range" id="volume" min="0" max="100" step="1" tabindex="-1" data-i18n-title="ctl.volume.tip">
+      </span>
+      <i class="sep"></i>
+      <span class="slide">
+        <button class="btn icon flat" id="btnZoomOut" data-i18n-title="ctl.zoomOut.tip"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+        <input type="range" id="zoom" min="0" max="1000" step="1" tabindex="-1" data-i18n-title="ctl.zoom.tip">
+        <button class="btn icon flat" id="btnZoomIn" data-i18n-title="ctl.zoomIn.tip"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+      </span>
+      <button class="btn flat" id="btnFit" data-i18n="ctl.fit" data-i18n-title="ctl.fit.tip"></button>
+    </div>
+  </section>
+
+  <!-- 녹음 -->
+  <section class="view" id="viewRec">
+    <div class="bar toolbar">
+      <button class="btn flat" id="recBack" data-i18n="back" data-i18n-title="back.tip"></button>
+    </div>
+    <div class="page rec">
+      <div class="seg wide" id="recSrc">
+        <button data-v="program" data-i18n="rec.program"></button>
+        <button data-v="speaker" data-i18n="rec.speaker"></button>
+        <button data-v="mic" data-i18n="rec.mic"></button>
+      </div>
+      <p class="muted" id="recDesc"></p>
+      <div class="list" id="recPrograms"></div>
+      <select id="recDevice"></select>
+      <div class="rec-live">
+        <canvas id="recWave"></canvas>
+        <div class="rec-time" id="recTime">00:00.0</div>
+        <div class="row center">
+          <button class="btn primary big" id="btnRecGo"></button>
+          <button class="btn big hidden" id="btnRecPause"></button>
+        </div>
+      </div>
+      <p class="note" id="recNote"></p>
+      <div class="takes" id="recTakes"></div>
+    </div>
+  </section>
+
+  <!-- 설정 -->
+  <section class="view" id="viewSet">
+    <div class="bar toolbar">
+      <button class="btn flat" id="setBack" data-i18n="back" data-i18n-title="back.tip"></button>
+    </div>
+    <div class="page settings" id="setPage"></div>
+  </section>
+
+  <!-- 저장 창 -->
+  <div class="modal hidden" id="saveModal">
+    <div class="dialog">
+      <h2 data-i18n="save.title"></h2>
+      <div class="form" id="saveForm">
+        <div class="field" id="rowWhat">
+          <span data-i18n="save.what"></span>
+          <div class="radios" id="saveWhat"></div>
+        </div>
+        <div class="field check" id="rowSel">
+          <span></span>
+          <label><input type="checkbox" id="saveSel"><span id="saveSelText"></span></label>
+        </div>
+        <div class="field">
+          <span data-i18n="save.format"></span>
+          <div class="row">
+            <div class="seg" id="segFormat">
+              <button data-v="mp3">MP3</button><button data-v="wav">WAV</button><button data-v="ogg">OGG</button><button data-v="m4a">M4A</button><button data-v="flac">FLAC</button><button data-v="opus">OPUS</button>
+            </div>
+            <select id="selKbps"><option value="96">96 kbps</option><option value="128">128 kbps</option><option value="160">160 kbps</option><option value="192">192 kbps</option><option value="256">256 kbps</option><option value="320">320 kbps</option></select>
+            <select id="selBits"><option value="16">16 bit</option><option value="24">24 bit</option><option value="32f">32 bit float</option></select>
+          </div>
+        </div>
+        <details id="saveMore">
+          <summary data-i18n="save.more"></summary>
+          <div class="field">
+            <span data-i18n="save.norm"></span>
+            <div><select id="selNorm"></select></div>
+          </div>
+          <div class="field">
+            <span data-i18n="save.quality"></span>
+            <div class="row">
+              <select id="selRate"><option value="" data-i18n="save.rateSame"></option><option value="22050">22.05 kHz</option><option value="44100">44.1 kHz</option><option value="48000">48 kHz</option><option value="96000">96 kHz</option></select>
+              <select id="selCh"><option value="" data-i18n="save.chSame"></option><option value="2" data-i18n="ch.stereo"></option><option value="1" data-i18n="ch.mono"></option></select>
+            </div>
+          </div>
+          <div class="field check">
+            <span data-i18n="save.loop"></span>
+            <div><label><input type="checkbox" id="chkLoop"><span data-i18n="save.loop.desc"></span></label><div id="loopRows"></div></div>
+          </div>
+          <div class="field check">
+            <span data-i18n="save.vary"></span>
+            <div><label><input type="checkbox" id="chkVary"><span data-i18n="save.vary.desc"></span></label><div id="varyRows"></div></div>
+          </div>
+        </details>
+        <div class="field" id="rowNames">
+          <span data-i18n="save.names"></span>
+          <p class="muted" id="saveNames"></p>
+        </div>
+        <p class="note" id="saveNote"></p>
+      </div>
+      <div class="saving hidden" id="saving">
+        <p id="savingText"></p>
+        <div class="meter"><div id="savingBar"></div></div>
+      </div>
+      <div class="row foot">
+        <button class="btn" id="btnTry" data-i18n-title="save.try.tip"></button>
+        <span class="grow"></span>
+        <button class="btn" id="btnSaveCancel" data-i18n="cancel"></button>
+        <button class="btn primary" id="btnSaveGo"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 편집 중에 파일을 끌어다 놓았을 때 -->
+  <div class="modal hidden" id="askModal">
+    <div class="dialog ask">
+      <h2 data-i18n="ask.title"></h2>
+      <p class="files" id="askFiles"></p>
+      <p class="note" data-i18n="ask.note"></p>
+      <div class="row foot">
+        <button class="btn primary" id="askAdd" data-i18n="ask.add"></button>
+        <button class="btn" id="askNew" data-i18n="ask.new"></button>
+        <span class="grow"></span>
+        <button class="btn" id="askCancel" data-i18n="cancel"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="popover hidden" id="popover"></div>
+  <div class="menu hidden" id="menu"></div>
+  <div class="toasts" id="toasts"></div>
+
+  <script src="backend/host.js"></script>
+  <script src="backend/i18n.js"></script>
+  <script src="backend/settings.js"></script>
+  <script src="backend/shell.js"></script>
+  <script src="backend/api.js"></script>
+  <script src="backend/window.js"></script>
+  <script src="app/fx.js"></script>
+  <script src="app/model.js"></script>
+  <script src="app/util.js"></script>
+  <script src="app/player.js"></script>
+  <script src="app/wave.js"></script>
+  <script src="app/project.js"></script>
+  <script src="app/timeline.js"></script>
+  <script src="app/curve.js"></script>
+  <script src="app/tools.js"></script>
+  <script src="app/panel.js"></script>
+  <script src="app/save.js"></script>
+  <script src="app/record.js"></script>
+  <script src="app/settings-ui.js"></script>
+  <script src="app/main.js"></script>
+</body>
+</html>

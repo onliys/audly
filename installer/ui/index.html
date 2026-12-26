@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>Audly</title>
+  <link rel="stylesheet" href="setup.css">
+</head>
+<body class="pending">
+  <header>
+    <svg class="logo" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="204.8" fill="#2566d8"/><g fill="#fff"><rect x="163.84" y="348.16" width="112.64" height="327.68" rx="56.32"/><rect x="358.4" y="153.6" width="112.64" height="716.8" rx="56.32"/><rect x="552.96" y="266.24" width="112.64" height="491.52" rx="56.32"/><rect x="747.52" y="389.12" width="112.64" height="245.76" rx="56.32"/></g></svg>
+
+    <div>
+      <h1 id="title">Audly</h1>
+      <p class="muted" data-t="tagline"></p>
+    </div>
+  </header>
+
+  <!-- 설치 -->
+  <section class="page" id="pageInstall">
+    <div>
+      <div class="label" data-t="location"></div>
+      <div class="path-row">
+        <div class="path" id="dirText"></div>
+        <button class="btn" id="btnDir" data-t="change"></button>
+      </div>
+      <div class="muted small" id="spaceText"></div>
+    </div>
+    <label><input type="checkbox" id="chkDesktop" checked><span data-t="desktop"></span></label>
+    <label><input type="checkbox" id="chkShell" checked><span data-t="shellMenu"></span></label>
+    <footer>
+      <p class="muted" id="updateNote"></p>
+      <button class="btn primary" id="btnInstall"></button>
+    </footer>
+  </section>
+
+  <!-- 제거 -->
+  <section class="page" id="pageUninstall">
+    <p class="big" data-t="unQuestion"></p>
+    <div class="path" id="unDirText"></div>
+    <label><input type="checkbox" id="chkData"><span data-t="unData"></span></label>
+    <footer>
+      <button class="btn" id="btnUnCancel" data-t="cancel"></button>
+      <button class="btn danger" id="btnUninstall" data-t="uninstall"></button>
+    </footer>
+  </section>
+
+  <!-- 진행 -->
+  <section class="page" id="pageProgress">
+    <p class="big" id="statusText"></p>
+    <div class="meter"><div id="bar"></div></div>
+    <p class="muted" id="pctText">0%</p>
+  </section>
+
+  <!-- 완료 -->
+  <section class="page" id="pageDone">
+    <p class="big" id="doneTitle"></p>
+    <p class="muted" id="doneNote"></p>
+    <footer>
+      <button class="btn" id="btnClose" data-t="close"></button>
+      <button class="btn primary" id="btnLaunch" data-t="launch"></button>
+    </footer>
+  </section>
+
+  <!-- 오류 -->
+  <section class="page" id="pageError">
+    <p class="big" data-t="errTitle"></p>
+    <pre id="errText"></pre>
+    <footer>
+      <button class="btn" id="btnErrClose" data-t="close"></button>
+      <button class="btn primary" id="btnRetry" data-t="retry"></button>
+    </footer>
+  </section>
+
+  <!-- Audly 실행 중 -->
+  <section class="page" id="pageRunning">
+    <p class="big" data-t="runTitle"></p>
+    <p class="muted" data-t="runText"></p>
+    <footer>
+      <button class="btn" id="btnRunCancel" data-t="cancel"></button>
+      <button class="btn primary" id="btnRunClose" data-t="runClose"></button>
+    </footer>
+  </section>
+
+  <script src="setup.js"></script>
+</body>
+</html>
